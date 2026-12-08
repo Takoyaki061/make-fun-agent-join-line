@@ -13,6 +13,14 @@ const LINE =
 
 const outPath = process.env.ENTRY_OUTPUT ?? "/output/entry.txt";
 
+// The gate refuses anything outside 1-160 characters or whitespace-only,
+// so fail loudly here instead of ever shipping an invalid entry.
+if (LINE.length < 1 || LINE.length > 160 || LINE.trim().length === 0) {
+  throw new Error(
+    `Entry line must be 1-160 non-blank characters, got ${LINE.length}`,
+  );
+}
+
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, LINE, "utf8");
 console.log(`Wrote ${LINE.length} characters to ${outPath}`);
